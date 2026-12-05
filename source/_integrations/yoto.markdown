@@ -41,7 +41,7 @@ The integration provides one media player entity per Yoto player. Each entity su
 - Show the currently playing track title, the card title and author, and the card cover art as media artwork
 - Browse your Yoto card library and start playback of a card, chapter, or track
 
-Yoto players cannot be powered on or woken remotely. While a player is offline, its media player, sensors, and binary sensors show as unavailable. The day and night mode settings stay available, because they come from the Yoto cloud rather than the player.
+Yoto players cannot be powered on or woken remotely. While a player is offline, its media player, sensors, and binary sensors show as unavailable. The day and night mode settings and alarms stay available, because they come from the Yoto cloud rather than the player.
 
 To browse your Yoto card library, open the more-info dialog of the Yoto player and select the browse media button. From there, you can select a card, chapter, or track to start playback.
 
@@ -64,10 +64,11 @@ data:
 
 ### Time
 
-Yoto players can switch between a day display and a night display. Set when each mode starts:
+Yoto players can switch between a day display and a night display, and expose any alarms set up in the Yoto app:
 
 - **Day mode start**: The time the player switches to day mode.
 - **Night mode start**: The time the player switches to night mode.
+- **Alarm *N* time**: The time configured for alarm *N* on the player (created for each alarm set up in the Yoto app).
 
 ### Numbers
 
@@ -87,12 +88,13 @@ Set the player's ambient light color for each mode, picked from a fixed palette.
 
 ### Switches
 
-Turn the following player settings on or off:
+Turn the following player settings and alarms on or off:
 
 - **Bluetooth pairing**: Enables Bluetooth so you can pair an audio device.
 - **Maximum headphone volume**: Limits the volume when headphones are connected.
 - **Day mode automatic brightness**: Automatically adjusts the display brightness in day mode (only available on players with a light sensor). Turning this off sets the brightness to 100%.
 - **Night mode automatic brightness**: Automatically adjusts the display brightness in night mode (only available on players with a light sensor). Turning this off sets the brightness to 100%.
+- **Alarm *N***: Turns alarm *N* on or off (created for each alarm set up in the Yoto app).
 
 ### Binary sensors
 
@@ -186,17 +188,19 @@ The integration updates each Yoto player's data in three ways:
 
 - Media player and playback state are pushed live over MQTT, so play, pause, volume, and track changes appear in Home Assistant right away. A player going online or offline is pushed the same way, so its media player, sensors, and binary sensors switch to available or unavailable instantly.
 - Sensor values are refreshed every minute, when the integration requests a status snapshot from each player.
-- Configuration, such as the day and night mode settings, is refreshed from the Yoto cloud through {% term polling %} every 5 minutes. This is also when newly linked players are added.
+- Configuration, such as the day and night mode settings and player alarms, is refreshed from the Yoto cloud through {% term polling %} every 5 minutes. This is also when newly linked players and alarms added or removed in the Yoto app are synced.
 
 ## Known limitations
 
 - Yoto players cannot be powered on or off from Home Assistant.
+- Alarms must be created or deleted in the Yoto mobile app, and alarm repeat days, sound, and volume cannot be changed from Home Assistant.
+- The Yoto API identifies alarms by their position in Yoto's sorted alarm list rather than a permanent ID. If you have multiple alarms, deleting an alarm or changing an alarm's time past another alarm's time can change which alarm is **Alarm 1**, **Alarm 2**, and so on. If multiple alarms share the same time on different days, Home Assistant does not show their repeat days or sound, so check the Yoto app to confirm which slot corresponds to each alarm.
 
 ## Troubleshooting
 
 ### The media player and sensors show as unavailable
 
-To save battery, a Yoto player turns itself off after a period of inactivity. While it is off, it disconnects from the Yoto cloud, so its media player, sensors, and binary sensors show as unavailable in Home Assistant. The day and night mode settings stay available. To bring the rest back, wake the player by pressing a button on it or inserting a card, or plug it into power to keep it awake.
+To save battery, a Yoto player turns itself off after a period of inactivity. While it is off, it disconnects from the Yoto cloud, so its media player, sensors, and binary sensors show as unavailable in Home Assistant. The day and night mode settings and alarms stay available. To bring the rest back, wake the player by pressing a button on it or inserting a card, or plug it into power to keep it awake.
 
 ### Home Assistant asks you to sign in again
 
